@@ -2,7 +2,9 @@
 
 usage: python build.py
 """
+import csv
 import datetime as dt
+import io
 import json
 import shutil
 import sys
@@ -40,6 +42,19 @@ def state_of(offer, today):
     if offer["status"] == "open" and offer.get("ends", "9999-12-31") < today.isoformat():
         return "closed"
     return offer["status"]
+
+
+def offers_csv(offers, today):
+    """One row per offer, with the same effective state as the JSON export."""
+    columns = ("slug", "name", "provider", "category", "kind", "state", "what",
+               "duration", "who", "card", "source", "last_checked")
+    output = io.StringIO(newline="")
+    writer = csv.DictWriter(output, fieldnames=columns, extrasaction="ignore")
+    writer.writeheader()
+    for slug, offer in offers.items():
+        writer.writerow({**offer, "slug": slug, "state": state_of(offer, today),
+                         "who": " ".join(offer["who"])})
+    return output.getvalue()
 
 
 def tally(reports):
@@ -239,6 +254,7 @@ def main():
     write("404.html", page(f'<article class="offer"><h1>Page not found</h1><p><a href="{SITE}">See all offers</a></p></article>',
                            "Page not found", "This page does not exist.", "", countries, today)
           .replace("<head>", f'<head>\n<base href="{SITE}">'))
+    write("offers.csv", "\ufeff" + offers_csv(offers, today))
     write("offers.json", json.dumps({
         "built": today.isoformat(), "offers": {s: {**o, "state": state_of(o, today)} for s, o in offers.items()},
         "reports": reports, "country_lists": lists}, ensure_ascii=False))

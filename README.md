@@ -20,7 +20,7 @@ Three ways to add something, all from the browser with no setup:
 2. **Add or recheck an offer.** Each offer is one short file in [`offers/`](offers).
 3. **Add an official country list** to [`country-lists/`](country-lists), so many offers get country data at once.
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains all three. The whole data set is also published as [`offers.json`](https://brishabkc24.github.io/devperks-map/offers.json).
+[CONTRIBUTING.md](CONTRIBUTING.md) explains all three. Download [the full data set as JSON](https://brishabkc24.github.io/devperks-map/offers.json) or [the offers as a CSV spreadsheet](https://brishabkc24.github.io/devperks-map/offers.csv).
 
 ## Run it on your computer
 

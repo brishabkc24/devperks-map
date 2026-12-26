@@ -1,4 +1,6 @@
+import csv
 import datetime as dt
+import io
 import shutil
 import sys
 import tempfile
@@ -45,6 +47,18 @@ class CheckTest(unittest.TestCase):
 
     def load(self):
         return check.load_all(self.root, TODAY)
+
+    def test_csv_keeps_quoted_fields_and_uses_the_current_state(self):
+        offers, _, _, _ = self.load()
+        offers["sample"].update(name='Café, "Pro"', who=["students", "teachers"],
+                                ends="2026-12-25")
+        rows = csv.reader(io.StringIO(build.offers_csv(offers, TODAY)))
+        self.assertEqual(list(rows), [
+            ["slug", "name", "provider", "category", "kind", "state", "what",
+             "duration", "who", "card", "source", "last_checked"],
+            ["sample", 'Café, "Pro"', "Someone", "ai", "free-plan", "closed", "A thing",
+             "1 year", "students teachers", "no", "https://example.com/free", "2026-12-26"],
+        ])
 
     def assert_problem(self, text):
         problems = self.load()[3]
