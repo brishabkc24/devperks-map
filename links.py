@@ -4,8 +4,9 @@ Many company sites turn scripts away, so only a clear "not found" or a host
 that no longer exists counts as dead. Anything else is listed for a person to
 open by hand.
 
-usage: python links.py      (exit code 1 when a link is dead)
+usage: python links.py [name ...]    (exit code 1 when a link is dead)
 """
+import argparse
 import socket
 import sys
 import urllib.error
@@ -32,10 +33,27 @@ def look(url):
         return "unsure", str(error) or type(error).__name__
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="links.py", add_help=True)
+    parser.add_argument("names", nargs="*", help="offer or list names to check")
+    args = parser.parse_args(argv)
+
     offers, _, lists, _ = load_all()
+    items = {**offers, **lists}
+    if args.names:
+        unknown = [name for name in args.names if name not in items]
+        if unknown:
+            print(
+                f"unknown name(s): {', '.join(unknown)}",
+                file=sys.stderr,
+            )
+            return 2
+        selected = [(name, items[name]) for name in args.names]
+    else:
+        selected = [*offers.items(), *lists.items()]
+
     by_url = {}
-    for name, item in [*offers.items(), *lists.items()]:
+    for name, item in selected:
         by_url.setdefault(item["source"], []).append(name)
     with ThreadPoolExecutor(64) as pool:
         results = dict(zip(by_url, pool.map(look, by_url)))

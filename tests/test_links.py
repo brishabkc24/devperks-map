@@ -1,3 +1,4 @@
+import io
 import socket
 import sys
 import unittest
@@ -34,3 +35,47 @@ class LinkTests(unittest.TestCase):
             with self.subTest(error=error):
                 urlopen.side_effect = error
                 self.assertEqual(links.look(URL), ("unsure", "timed out"))
+
+
+class MainTests(unittest.TestCase):
+    def fake_load(self):
+        offers = {
+            "alpha": {"source": "https://a.test/"},
+            "beta": {"source": "https://b.test/"},
+            "gamma": {"source": "https://c.test/"},
+        }
+        lists = {"extra": {"source": "https://d.test/"}}
+        return offers, {}, lists, {}
+
+    def test_names_limit_the_check(self):
+        with patch("links.load_all", return_value=self.fake_load()):
+            with patch("links.look", return_value=("ok", "200")) as look:
+                with patch("sys.stdout", new=io.StringIO()) as out:
+                    code = links.main(["alpha", "gamma"])
+        self.assertEqual(code, 0)
+        checked = [call.args[0] for call in look.call_args_list]
+        self.assertEqual(checked, ["https://a.test/", "https://c.test/"])
+        self.assertIn("2 links: 0 dead, 0 to open by hand.", out.getvalue())
+
+    def test_no_names_checks_every_link(self):
+        with patch("links.load_all", return_value=self.fake_load()):
+            with patch("links.look", return_value=("ok", "200")) as look:
+                with patch("sys.stdout", new=io.StringIO()) as out:
+                    code = links.main([])
+        self.assertEqual(code, 0)
+        checked = [call.args[0] for call in look.call_args_list]
+        self.assertEqual(
+            checked,
+            ["https://a.test/", "https://b.test/", "https://c.test/", "https://d.test/"],
+        )
+        self.assertIn("4 links: 0 dead, 0 to open by hand.", out.getvalue())
+
+    def test_unknown_name_exits_2(self):
+        with patch("links.load_all", return_value=self.fake_load()):
+            with patch("links.look") as look:
+                with patch("sys.stderr", new=io.StringIO()) as err:
+                    code = links.main(["alpha", "typo"])
+        self.assertEqual(code, 2)
+        look.assert_not_called()
+        self.assertIn("typo", err.getvalue())
+        self.assertIn("unknown", err.getvalue().lower())
