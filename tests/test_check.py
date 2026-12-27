@@ -64,6 +64,21 @@ class CheckTest(unittest.TestCase):
         problems = self.load()[3]
         self.assertTrue(any(text in p for p in problems), problems)
 
+    def test_duplicate_offer_names_both_files(self):
+        first = OFFER.replace("Sample", "Starter Pack").replace("Someone", "Example Co")
+        self.write("offers/sample.yml", first)
+        self.write("offers/second.yml", first.replace("Starter Pack", "starter   PACK")
+                   .replace("Example Co", "EXAMPLE  co"))
+        problems = self.load()[3]
+        self.assertEqual(len(problems), 1)
+        self.assertIn("offers/sample.yml", problems[0])
+        self.assertIn("offers/second.yml", problems[0])
+
+    def test_offers_can_share_a_source_and_either_name_or_provider(self):
+        self.write("offers/second.yml", OFFER.replace("Sample", "Other"))
+        self.write("offers/third.yml", OFFER.replace("Someone", "Another"))
+        self.assertEqual(self.load()[3], [])
+
     def test_good_files_pass(self):
         self.write("reports/sample/NO-some-one.yml", REPORT)
         offers, reports, _, problems = self.load()

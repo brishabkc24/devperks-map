@@ -191,6 +191,7 @@ def load_all(root=ROOT, today=None):
         # Kept even when faulty, so that offers using it are not blamed too.
         lists[path.stem] = data
 
+    first_offer = {}
     for path in sorted((root / "offers").iterdir()):
         if path.suffix != ".yml" or not SLUG.fullmatch(path.stem) or not path.is_file():
             add(path, ["name the file like heroku-students.yml: small letters, digits and hyphens"])
@@ -199,6 +200,11 @@ def load_all(root=ROOT, today=None):
         found = [problem] if problem else check_offer(data, countries, lists, today)
         add(path, found)
         if not found:
+            key = tuple(" ".join(data[field].casefold().split()) for field in ("provider", "name"))
+            if key in first_offer:
+                add(path, [f"same provider and offer name as {first_offer[key]}"])
+            else:
+                first_offer[key] = path.relative_to(root).as_posix()
             offers[path.stem] = data
 
     for path in sorted((root / "reports").rglob("*")):
