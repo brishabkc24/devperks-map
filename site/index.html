@@ -22,10 +22,24 @@
   <label class="check"><input type="checkbox" name="nocard" value="1"> No card needed</label>
 </form>
 
-<div class="views" id="views" role="group" aria-label="Which offers to show">
-  <button type="button" data-view="open" aria-pressed="true">Open <span class="n">$open_count</span></button>
-  <button type="button" data-view="gone" aria-pressed="false">Closed or not real <span class="n">$gone_count</span></button>
-  <button type="button" data-view="stale" aria-pressed="false">Needs a recheck <span class="n"></span></button>
+
+<div class="views" style="display: flex;justify-content: space-between;" id="views" role="group" aria-label="Which offers to show">
+  <div >
+    <button type="button" data-view="open" aria-pressed="true">Open <span class="n">1,907</span></button>
+    <button type="button" data-view="gone" aria-pressed="false">Closed or not real <span class="n">75</span></button>
+    <button type="button" data-view="stale" aria-pressed="false">Needs a recheck <span class="n"></span></button>
+  </div>
+  <div>
+    <label>Sort
+  <select name="sort" class="filter-select">
+    <option value="">Default</option>
+    <option value="name-asc">Name (A–Z)</option>
+    <option value="name-desc">Name (Z–A)</option>
+    <option value="date-desc">Newest checked</option>
+    <option value="date-asc">Oldest checked</option>
+  </select>
+</label>
+  </div>
 </div>
 <p class="visually-hidden" id="count" role="status"></p>
 
