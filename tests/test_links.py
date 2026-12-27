@@ -54,7 +54,7 @@ class MainTests(unittest.TestCase):
                     code = links.main(["alpha", "gamma"])
         self.assertEqual(code, 0)
         checked = [call.args[0] for call in look.call_args_list]
-        self.assertEqual(checked, ["https://a.test/", "https://c.test/"])
+        self.assertEqual(sorted(checked), ["https://a.test/", "https://c.test/"])
         self.assertIn("2 links: 0 dead, 0 to open by hand.", out.getvalue())
 
     def test_no_names_checks_every_link(self):
@@ -65,10 +65,22 @@ class MainTests(unittest.TestCase):
         self.assertEqual(code, 0)
         checked = [call.args[0] for call in look.call_args_list]
         self.assertEqual(
-            checked,
+            sorted(checked),
             ["https://a.test/", "https://b.test/", "https://c.test/", "https://d.test/"],
         )
         self.assertIn("4 links: 0 dead, 0 to open by hand.", out.getvalue())
+
+    def test_shared_offer_and_list_name_checks_both(self):
+        offers = {"shared": {"source": "https://offer.test/"}}
+        lists = {"shared": {"source": "https://list.test/"}}
+        with patch("links.load_all", return_value=(offers, {}, lists, {})):
+            with patch("links.look", return_value=("ok", "200")) as look:
+                with patch("sys.stdout", new=io.StringIO()) as out:
+                    code = links.main(["shared"])
+        self.assertEqual(code, 0)
+        checked = [call.args[0] for call in look.call_args_list]
+        self.assertEqual(sorted(checked), ["https://list.test/", "https://offer.test/"])
+        self.assertIn("2 links: 0 dead, 0 to open by hand.", out.getvalue())
 
     def test_unknown_name_exits_2(self):
         with patch("links.load_all", return_value=self.fake_load()):

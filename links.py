@@ -39,16 +39,22 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     offers, _, lists, _ = load_all()
-    items = {**offers, **lists}
     if args.names:
-        unknown = [name for name in args.names if name not in items]
+        items_by_name = {}
+        for name, item in (*offers.items(), *lists.items()):
+            items_by_name.setdefault(name, []).append(item)
+        unknown = [name for name in args.names if name not in items_by_name]
         if unknown:
             print(
                 f"unknown name(s): {', '.join(unknown)}",
                 file=sys.stderr,
             )
             return 2
-        selected = [(name, items[name]) for name in args.names]
+        selected = [
+            (name, item)
+            for name in args.names
+            for item in items_by_name[name]
+        ]
     else:
         selected = [*offers.items(), *lists.items()]
 
