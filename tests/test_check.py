@@ -92,6 +92,18 @@ class CheckTest(unittest.TestCase):
                 self.write("offers/sample.yml", OFFER.replace(old, new))
                 self.assert_problem(expected)
 
+    def test_duplicate_offers_are_named(self):
+        self.write("offers/second.yml", OFFER)
+        problems = self.load()[3]
+        self.assertTrue(any(
+            "offers/second.yml" in problem and "offers/sample.yml" in problem
+            for problem in problems
+        ), problems)
+
+    def test_same_provider_with_a_different_name_is_fine(self):
+        self.write("offers/second.yml", OFFER.replace("name: Sample", "name: Another"))
+        self.assertEqual(self.load()[3], [])
+
     def test_bad_reports_are_named(self):
         for name, text, expected in (
             ("sample/XX-a.yml", REPORT, "unknown country code"),
