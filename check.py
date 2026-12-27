@@ -8,6 +8,7 @@ report was filed under the name of the person who opened the pull request.
 """
 import argparse
 import datetime as dt
+import difflib
 import json
 import re
 import sys
@@ -114,6 +115,13 @@ def check_shared_list(data, countries, today):
     return problems
 
 
+def spelling_hint(value, allowed):
+    if not isinstance(value, str):
+        return ""
+    matches = difflib.get_close_matches(value, allowed, n=1, cutoff=0.75)
+    return f" Did you mean {matches[0]}?" if matches else ""
+
+
 def check_offer(data, countries, lists, today):
     problems = [f"{k}: missing" for k in REQUIRED if k not in data]
     problems += [f"{k}: not a known field" for k in data if k not in REQUIRED + OPTIONAL]
@@ -132,12 +140,14 @@ def check_offer(data, countries, lists, today):
         ("card", CARD), ("trains_on_data", CARD),
     ):
         if key in data and data[key] not in allowed:
-            problems.append(f"{key}: use one of {', '.join(allowed)}")
+            problems.append(f"{key}: use one of {', '.join(allowed)}" + spelling_hint(data[key], allowed))
 
     if "who" in data:
         who = data["who"]
         if not isinstance(who, list) or not who or any(w not in AUDIENCES for w in who):
-            problems.append(f"who: use a list from {', '.join(AUDIENCES)}, such as [students]")
+            wrong = next((w for w in who if w not in AUDIENCES), None) if isinstance(who, list) else None
+            problems.append(f"who: use a list from {', '.join(AUDIENCES)}, such as [students]"
+                            + spelling_hint(wrong, AUDIENCES))
 
     official = data.get("official_countries", "unknown")
     if isinstance(official, list):

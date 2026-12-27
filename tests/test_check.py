@@ -72,6 +72,22 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(offers["sample"]["card"], "no")
         self.assertEqual(reports["sample"][0]["country"], "NO")
 
+    def test_spelling_hints(self):
+        for old, typo, suggestion in (
+            ("category: ai", "category: hostng", "hosting"),
+            ("free-plan", "freeplan", "free-plan"),
+            ("[students]", "[teachers, student]", "students"),
+        ):
+            with self.subTest(typo=typo):
+                self.write("offers/sample.yml", OFFER.replace(old, typo))
+                self.assert_problem(f"Did you mean {suggestion}?")
+
+    def test_unrelated_word_has_no_hint(self):
+        self.write("offers/sample.yml", OFFER.replace("category: ai", "category: xyz"))
+        self.assertEqual(self.load()[-1], [
+            f"offers/sample.yml: category: use one of {', '.join(check.CATEGORIES)}"
+        ])
+
     def test_bad_offers_are_named(self):
         for old, new, expected in (
             ("card: no", "card: maybe", "card: use one of"),
