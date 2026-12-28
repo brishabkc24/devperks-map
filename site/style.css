@@ -166,3 +166,14 @@ dialog .quiet { font-size: var(--text-sm); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+.filter-select{
+  border-radius: 6px;
+  border:none;
+  font-size: 14px;
+  background: #1f1d1d;
+  padding: 3px;
+}
+label{
+  font-size: 14px;
+  font-weight: 500;
+}

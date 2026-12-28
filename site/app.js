@@ -16,7 +16,6 @@ const remembered = {
 if (filters) startList();
 startReports();
 
-/* The list on the front page. */
 
 function startList() {
   const PAGE = 50;
