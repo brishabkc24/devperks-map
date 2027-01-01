@@ -1,0 +1,13 @@
+name: xip.nz
+provider: xip.nz
+category: domains
+kind: free-plan
+status: open
+what: Free wildcard DNS for development that maps subdomains with encoded IPv4 and IPv6 addresses directly to those IPs
+duration: No end date
+who: [everyone]
+conditions: No account, registration, or DNS records required.
+card: unknown
+official_countries: unknown
+source: https://xip.nz
+last_checked: 2026-12-30
